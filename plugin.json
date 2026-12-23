@@ -22,14 +22,14 @@
         "capabilities": ["Read", "Write"],
         "websiteURL": "https://www.datacontractgate.com",
         "supportURL": "https://github.com/nightmoose/contractgate/issues",
-        "privacyPolicyURL": "https://app.datacontractgate.com/privacy",
+        "privacyPolicyURL": "https://www.datacontractgate.com/privacy.html",
         "termsOfServiceURL": "https://app.datacontractgate.com/terms",
         "defaultPrompt": [
           "Mint a sandbox key and deploy my data contract",
           "Validate this JSON output against my output contract",
           "Check this event against the order-events contract"
         ],
-        "brandColor": "#22D3EE",
+        "brandColor": "#0E7490",
         "logo": "./assets/icon.png",
         "composerIcon": "./assets/icon.png"
       },
