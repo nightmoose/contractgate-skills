@@ -39,31 +39,31 @@
             {
               "description": "Validate a single JSON payload against a deployed data contract before it reaches a warehouse table.",
               "prompt": "Check this order event against my order-events contract before it lands in the warehouse: {\"order_id\": \"A123\", \"total\": 42.50, \"currency\": \"USD\"}",
-              "tools_triggered": ["validate_payload"],
+              "tools_triggered": "validate_payload",
               "expected_behavior": "Calls validate_payload with the contract name and the JSON record, then reports whether the event passes, is quarantined, or is rejected, citing any field-level violations."
             },
             {
               "description": "Infer a draft data contract from a batch of sample JSON records.",
               "prompt": "Here are 20 sample webhook payloads from our checkout service. Infer a draft contract I can review and refine.",
-              "tools_triggered": ["infer_contract"],
+              "tools_triggered": "infer_contract",
               "expected_behavior": "Calls infer_contract with the sample records and returns a draft contract covering field types, required fields, and patterns for the user to review before deploying it."
             },
             {
               "description": "Lint an existing contract document for structural or semantic issues.",
               "prompt": "Lint this data contract YAML and tell me about any issues before I deploy it.",
-              "tools_triggered": ["lint_contract"],
+              "tools_triggered": "lint_contract",
               "expected_behavior": "Calls lint_contract with the contract body and returns a list of warnings or errors, such as ambiguous field types or missing required fields."
             },
             {
               "description": "List the available contract template library entries for a given record shape.",
               "prompt": "What contract templates are available for e-commerce order events?",
-              "tools_triggered": ["list_contract_templates"],
+              "tools_triggered": "list_contract_templates",
               "expected_behavior": "Calls list_contract_templates and returns the matching template names and short summaries so the user can pick one as a base."
             },
             {
               "description": "Mint a short-lived sandbox API key with no signup required.",
               "prompt": "I don't have an account yet. Mint a sandbox key so I can deploy a contract and validate a few events.",
-              "tools_triggered": ["mint_sandbox_key"],
+              "tools_triggered": "mint_sandbox_key",
               "expected_behavior": "Calls mint_sandbox_key with no credentials and returns a time-limited sandbox key scoped to a few contracts and events, which the agent then uses for subsequent calls."
             }
           ],
