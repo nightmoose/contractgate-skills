@@ -10,5 +10,6 @@
   "homepage": "https://www.datacontractgate.com",
   "repository": "https://github.com/nightmoose/contractgate-skills",
   "license": "MIT",
+  "icon": ".claude-plugin/icon.png",
   "keywords": ["data contracts", "data quality", "validation", "llm output", "json schema"]
 }

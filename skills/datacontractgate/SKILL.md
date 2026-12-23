@@ -1,10 +1,6 @@
 ---
 name: datacontractgate
-title: DataContractGate
 description: "Zero-signup inbound data-contract enforcement against the DataContractGate hosted API: try a contract with no key, mint a 48-hour sandbox key, deploy a YAML contract, then validate, quarantine, or reject inbound events. Use when a user asks to validate, enforce, or gate inbound events, webhooks, CSV exports, or pipeline records against a schema or data contract before they reach a warehouse, lakehouse, or downstream system."
-license: MIT
-author: NightMoose, Inc.
-type: community
 ---
 
 # DataContractGate
