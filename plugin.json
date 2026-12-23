@@ -1,0 +1,38 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "contractgate-skills",
+  "version": "0.1.0",
+  "description": "Agent skills for DataContractGate inbound data-contract enforcement and AISchemaGate structured LLM output validation, using a zero-signup sandbox key on the hosted API.",
+  "author": {
+    "name": "NightMoose, Inc.",
+    "url": "https://www.datacontractgate.com"
+  },
+  "homepage": "https://www.datacontractgate.com",
+  "repository": "https://github.com/nightmoose/contractgate-skills",
+  "license": "MIT",
+  "keywords": ["data contracts", "data quality", "validation", "llm output", "json schema"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "DataContractGate Skills",
+        "shortDescription": "Validate data and LLM output",
+        "longDescription": "Two agent skills backed by the DataContractGate hosted API. The datacontractgate skill checks inbound events and pipeline records against a YAML data contract at the gateway, quarantining or rejecting records that violate types, patterns, enums, or value ranges before they reach a warehouse or lakehouse. The aischemagate skill checks a model's own structured JSON output against a contract and drives a client-side repair loop: a failing output is sent back to the model with the specific violations so it can produce a corrected answer, retried a small number of times before giving up and reporting the violations. Both skills start with no account: the agent can try a contract against one sample event with a keyless playground call, then mint a time-limited sandbox key with a single unauthenticated request to get a real, working credential without any human filling out a signup form. The sandbox key is scoped and limited: it expires after 48 hours, is capped at 3 contracts and 500 validation events per day, is rate limited to 2 requests per second with a burst of 5, and only a short allowlist of routes accepts it. Minting is itself capped at 3 keys per source IP address per rolling 24 hours. Continued use beyond the sandbox window needs a human to create an account on the hosted dashboard and issue a long-lived key from there. These skills only call the public HTTP API; they do not install, execute, or depend on any local package, script, or binary.",
+        "developerName": "NightMoose, Inc.",
+        "category": "Developer Tools",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://www.datacontractgate.com",
+        "supportURL": "https://github.com/nightmoose/contractgate/issues",
+        "privacyPolicyURL": "https://app.datacontractgate.com/privacy",
+        "termsOfServiceURL": "https://app.datacontractgate.com/terms",
+        "defaultPrompt": [
+          "Mint a sandbox key and deploy my data contract",
+          "Validate this JSON output against my output contract",
+          "Check this event against the order-events contract"
+        ],
+        "brandColor": "#22D3EE",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      }
+    }
+  }
+}

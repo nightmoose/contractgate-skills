@@ -1,0 +1,17 @@
+{
+  "name": "nightmoose",
+  "owner": {
+    "name": "NightMoose, Inc.",
+    "url": "https://www.datacontractgate.com"
+  },
+  "metadata": {
+    "description": "NightMoose agent skills for DataContractGate and AISchemaGate."
+  },
+  "plugins": [
+    {
+      "name": "contractgate-skills",
+      "source": "./",
+      "description": "Agent skills for DataContractGate inbound data-contract enforcement and AISchemaGate structured LLM output validation, using a zero-signup sandbox key on the hosted API."
+    }
+  ]
+}

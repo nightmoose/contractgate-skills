@@ -1,0 +1,226 @@
+name: lint
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: No script files, no lockfiles, no executable bits, no symlinks
+        run: |
+          set -euo pipefail
+          files=$(git ls-files)
+          fail=0
+
+          for f in $files; do
+            case "$f" in
+              *.sh|*.bash|*.py|*.js|*.mjs|*.cjs|*.ts|*.ps1|*.rb|*.pl)
+                echo "::error file=$f::disallowed script extension"
+                fail=1
+                ;;
+            esac
+            if [ "$(basename "$f")" = "package.json" ]; then
+              echo "::error file=$f::package.json is not allowed in this repository"
+              fail=1
+            fi
+          done
+
+          while IFS=$'\t' read -r mode _hash _stage path; do
+            case "$mode" in
+              120000)
+                echo "::error file=$path::symlinks are not allowed"
+                fail=1
+                ;;
+              100755)
+                echo "::error file=$path::executable bit is not allowed"
+                fail=1
+                ;;
+            esac
+          done < <(git ls-files -s | awk '{print $1"\t"$2"\t"$3"\t"$4}')
+
+          for f in $files; do
+            base=$(basename "$f")
+            case "$base" in
+              LICENSE)
+                continue
+                ;;
+            esac
+            case "$f" in
+              *.md|*.json|*.png|*.yml|*.yaml|*.txt)
+                continue
+                ;;
+            esac
+            echo "::error file=$f::file extension is not on the allowed list (.md .json .png .yml .yaml .txt, or LICENSE)"
+            fail=1
+          done
+
+          exit "$fail"
+
+      - name: Validate JSON manifests
+        run: |
+          set -euo pipefail
+          fail=0
+          for f in $(git ls-files '*.json'); do
+            if ! python3 -m json.tool "$f" > /dev/null; then
+              echo "::error file=$f::invalid JSON"
+              fail=1
+            fi
+          done
+          exit "$fail"
+
+      - name: Check icon.png is 512x512 RGBA
+        run: |
+          set -euo pipefail
+          python3 - <<'PYEOF'
+          import struct
+          import sys
+
+          path = "assets/icon.png"
+          with open(path, "rb") as fh:
+              data = fh.read(33)
+
+          signature = b"\x89PNG\r\n\x1a\n"
+          if data[:8] != signature:
+              sys.exit(f"{path}: not a PNG file")
+          if data[12:16] != b"IHDR":
+              sys.exit(f"{path}: missing IHDR chunk")
+
+          width, height = struct.unpack(">II", data[16:24])
+          bit_depth = data[24]
+          color_type = data[25]
+
+          if (width, height) != (512, 512):
+              sys.exit(f"{path}: expected 512x512, got {width}x{height}")
+          if color_type != 6:
+              sys.exit(f"{path}: expected PNG color type 6 (RGBA with alpha channel), got {color_type}")
+
+          print(f"{path}: OK ({width}x{height}, bit depth {bit_depth}, color type {color_type})")
+          PYEOF
+
+      - name: Check for restricted marketing and competitor-name language
+        run: |
+          set -uo pipefail
+          fail=0
+
+          substrings='free|paid|upgrade|pricing|billing|subscription|trial|discount|free tier'
+          words='Pro|Starter|plan|Claude|Cursor|Anthropic|Copilot|Grok|Gemini|ChatGPT|Codex|OpenAI|Snowflake'
+
+          # SKILL.md is prose: scan the raw text.
+          for f in skills/*/SKILL.md; do
+            [ -f "$f" ] || continue
+            if grep -Fq '$' "$f"; then
+              echo "::error file=$f::contains a literal '\$' character"
+              fail=1
+            fi
+            if grep -inE "$substrings" "$f"; then
+              echo "::error file=$f::contains restricted pricing/billing language"
+              fail=1
+            fi
+            if grep -inE "\\b($words)\\b" "$f"; then
+              echo "::error file=$f::contains a restricted competitor or plan-tier name"
+              fail=1
+            fi
+          done
+
+          # Manifests legitimately contain structural keys like "$schema" and
+          # "extensions.com.openai" (required by the Agent Plugins 1.0 and
+          # OpenAI listing specs). Scan only the string *values*, not keys,
+          # so those required keys don't trip the scanner.
+          for f in plugin.json .codex-plugin/plugin.json; do
+            [ -f "$f" ] || continue
+            if ! python3 - "$f" <<'PYEOF'
+          import json
+          import re
+          import sys
+
+          path = sys.argv[1]
+          with open(path) as fh:
+              doc = json.load(fh)
+
+          values = []
+
+
+          def walk(node):
+              if isinstance(node, dict):
+                  for value in node.values():
+                      walk(value)
+              elif isinstance(node, list):
+                  for value in node:
+                      walk(value)
+              elif isinstance(node, str):
+                  values.append(node)
+
+
+          walk(doc)
+          text = "\n".join(values)
+          lower = text.lower()
+          fail = False
+
+          if "$" in text:
+              print(f"::error file={path}::contains a literal '$' character in a manifest value")
+              fail = True
+
+          for s in ["free", "paid", "upgrade", "pricing", "billing", "subscription", "trial", "discount", "free tier"]:
+              if s in lower:
+                  print(f"::error file={path}::contains restricted pricing/billing language: {s}")
+                  fail = True
+
+          for w in ["Pro", "Starter", "plan", "Claude", "Cursor", "Anthropic", "Copilot", "Grok", "Gemini", "ChatGPT", "Codex", "OpenAI", "Snowflake"]:
+              if re.search(r"\b" + re.escape(w) + r"\b", text, re.IGNORECASE):
+                  print(f"::error file={path}::contains a restricted competitor or plan-tier name: {w}")
+                  fail = True
+
+          sys.exit(1 if fail else 0)
+          PYEOF
+            then
+              fail=1
+            fi
+          done
+
+          exit "$fail"
+
+      - name: Check SKILL.md front matter
+        run: |
+          set -euo pipefail
+          fail=0
+          for f in skills/*/SKILL.md; do
+            dir=$(basename "$(dirname "$f")")
+            first_line=$(head -n 1 "$f")
+            if [ "$first_line" != "---" ]; then
+              echo "::error file=$f::must begin with '---' front matter"
+              fail=1
+              continue
+            fi
+            front_matter=$(awk 'NR==1{next} /^---$/{exit} {print}' "$f")
+            if ! printf '%s\n' "$front_matter" | grep -qE '^name: *'"$dir"'$'; then
+              echo "::error file=$f::front matter 'name:' must equal folder name '$dir'"
+              fail=1
+            fi
+            if ! printf '%s\n' "$front_matter" | grep -qE '^description: *\S'; then
+              echo "::error file=$f::front matter must include a 'description:'"
+              fail=1
+            fi
+          done
+          exit "$fail"
+
+      - name: Check required files exist
+        run: |
+          set -euo pipefail
+          fail=0
+          required="README.md LICENSE plugin.json .claude-plugin/plugin.json .claude-plugin/marketplace.json .cursor-plugin/plugin.json .codex-plugin/plugin.json assets/icon.png skills/datacontractgate/SKILL.md skills/aischemagate/SKILL.md .github/workflows/lint.yml"
+          for f in $required; do
+            if [ ! -f "$f" ]; then
+              echo "::error file=$f::required file is missing"
+              fail=1
+            fi
+          done
+          exit "$fail"
