@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "datacontractgate": {
+      "url": "https://www.datacontractgate.com/api/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    }
+  }
+}

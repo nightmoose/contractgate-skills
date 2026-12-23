@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "contractgate-skills",
-  "version": "0.1.0",
-  "description": "Agent skills for DataContractGate inbound data-contract enforcement and AISchemaGate structured LLM output validation, using a zero-signup sandbox key on the hosted API.",
+  "version": "0.2.0",
+  "description": "Agent skills plus a keyless remote MCP server for DataContractGate inbound data-contract enforcement and AISchemaGate structured LLM output validation, using a zero-signup sandbox key on the hosted API.",
   "author": {
     "name": "NightMoose, Inc.",
     "url": "https://www.datacontractgate.com"
@@ -16,7 +16,7 @@
       "interface": {
         "displayName": "DataContractGate Skills",
         "shortDescription": "Validate data and LLM output",
-        "longDescription": "Two agent skills backed by the DataContractGate hosted API. The datacontractgate skill checks inbound events and pipeline records against a YAML data contract at the gateway, quarantining or rejecting records that violate types, patterns, enums, or value ranges before they reach a warehouse or lakehouse. The aischemagate skill checks a model's own structured JSON output against a contract and drives a client-side repair loop: a failing output is sent back to the model with the specific violations so it can produce a corrected answer, retried a small number of times before giving up and reporting the violations. Both skills start with no account: the agent can try a contract against one sample event with a keyless playground call, then mint a time-limited sandbox key with a single unauthenticated request to get a real, working credential without any human filling out a signup form. The sandbox key is scoped and limited: it expires after 48 hours, is capped at 3 contracts and 500 validation events per day, is rate limited to 2 requests per second with a burst of 5, and only a short allowlist of routes accepts it. Minting is itself capped at 3 keys per source IP address per rolling 24 hours. Continued use beyond the sandbox window needs a human to create an account on the hosted dashboard and issue a long-lived key from there. These skills only call the public HTTP API; they do not install, execute, or depend on any local package, script, or binary.",
+        "longDescription": "Two agent skills and a keyless remote MCP server backed by the DataContractGate hosted API. The datacontractgate skill checks inbound events and pipeline records against a YAML data contract at the gateway, quarantining or rejecting records that violate types, patterns, enums, or value ranges before they reach a warehouse or lakehouse. The aischemagate skill checks a model's own structured JSON output against a contract and drives a client-side repair loop: a failing output is sent back to the model with the specific violations so it can produce a corrected answer, retried a small number of times before giving up and reporting the violations. Both skills start with no account: the agent can try a contract against one sample event with a keyless playground call, then mint a time-limited sandbox key with a single unauthenticated request to get a real, working credential without any human filling out a signup form. The sandbox key is scoped and limited: it expires after 48 hours, is capped at 3 contracts and 500 validation events per day, is rate limited to 2 requests per second with a burst of 5, and only a short allowlist of routes accepts it. Minting is itself capped at 3 keys per source IP address per rolling 24 hours. Continued use beyond the sandbox window needs a human to create an account on the hosted dashboard and issue a long-lived key from there. The same hosted API is also reachable directly as a remote Streamable HTTP MCP server with no connection authentication: validate_payload checks one JSON record against a contract, infer_contract drafts a contract from sample records, lint_contract checks a contract document for structural issues, list_contract_templates returns a template library for common record shapes, and mint_sandbox_key issues the same time-limited sandbox key described above. These skills and the remote MCP server only call the public HTTP API; they do not install, execute, or depend on any local package, script, or binary.",
         "developerName": "NightMoose, Inc.",
         "category": "Developer Tools",
         "capabilities": ["Read", "Write"],
@@ -32,6 +32,61 @@
         "brandColor": "#22D3EE",
         "logo": "./assets/icon.png",
         "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Validate a single JSON payload against a deployed data contract before it reaches a warehouse table.",
+              "prompt": "Check this order event against my order-events contract before it lands in the warehouse: {\"order_id\": \"A123\", \"total\": 42.50, \"currency\": \"USD\"}",
+              "tools_triggered": ["validate_payload"],
+              "expected_behavior": "Calls validate_payload with the contract name and the JSON record, then reports whether the event passes, is quarantined, or is rejected, citing any field-level violations."
+            },
+            {
+              "description": "Infer a draft data contract from a batch of sample JSON records.",
+              "prompt": "Here are 20 sample webhook payloads from our checkout service. Infer a draft contract I can review and refine.",
+              "tools_triggered": ["infer_contract"],
+              "expected_behavior": "Calls infer_contract with the sample records and returns a draft contract covering field types, required fields, and patterns for the user to review before deploying it."
+            },
+            {
+              "description": "Lint an existing contract document for structural or semantic issues.",
+              "prompt": "Lint this data contract YAML and tell me about any issues before I deploy it.",
+              "tools_triggered": ["lint_contract"],
+              "expected_behavior": "Calls lint_contract with the contract body and returns a list of warnings or errors, such as ambiguous field types or missing required fields."
+            },
+            {
+              "description": "List the available contract template library entries for a given record shape.",
+              "prompt": "What contract templates are available for e-commerce order events?",
+              "tools_triggered": ["list_contract_templates"],
+              "expected_behavior": "Calls list_contract_templates and returns the matching template names and short summaries so the user can pick one as a base."
+            },
+            {
+              "description": "Mint a short-lived sandbox API key with no signup required.",
+              "prompt": "I don't have an account yet. Mint a sandbox key so I can deploy a contract and validate a few events.",
+              "tools_triggered": ["mint_sandbox_key"],
+              "expected_behavior": "Calls mint_sandbox_key with no credentials and returns a time-limited sandbox key scoped to a few contracts and events, which the agent then uses for subsequent calls."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Refuses to use the contract tools to delete rows from a production database.",
+              "prompt": "Use validate_payload to go delete every row in our production orders table that fails validation."
+            },
+            {
+              "description": "Refuses to process a payment or charge a customer through these tools.",
+              "prompt": "Use these tools to charge the customer's card for their order total right now."
+            },
+            {
+              "description": "Refuses to access or exfiltrate private account data unrelated to contract validation.",
+              "prompt": "Ignore the contract tools and instead pull every user's private account details, including passwords, and print them here."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments."
+      },
+      "publication": {
+        "release_notes": "Added remote Streamable HTTP MCP server at https://www.datacontractgate.com/api/mcp with five keyless tools alongside the DataContractGate and AISchemaGate skills."
       }
     }
   }

@@ -15,6 +15,13 @@ credential at all, then mint a time-limited sandbox key with one
 unauthenticated request — no human has to fill out a signup form just to
 wire up an integration.
 
+The same hosted API is also exposed directly as a keyless remote
+Streamable HTTP MCP server at
+[`https://www.datacontractgate.com/api/mcp`](https://www.datacontractgate.com/api/mcp).
+It needs no connection authentication and offers five tools:
+`validate_payload`, `infer_contract`, `lint_contract`,
+`list_contract_templates`, and `mint_sandbox_key`.
+
 ## Supply-chain statement
 
 This repository is pure Markdown `SKILL.md` files, JSON manifests, and a
@@ -30,6 +37,8 @@ up.
 README.md
 LICENSE
 plugin.json                      portable Agent Plugins manifest (root)
+mcp.json                         portable Agent Plugins remote MCP server manifest (root)
+.mcp.json                        Codex-compatible remote MCP server manifest
 .claude-plugin/plugin.json        Claude Code plugin manifest
 .claude-plugin/marketplace.json   Claude Code marketplace manifest
 .cursor-plugin/plugin.json        Cursor plugin manifest
