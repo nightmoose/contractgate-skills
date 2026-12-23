@@ -117,8 +117,8 @@ jobs:
           # SKILL.md is prose: scan the raw text.
           for f in skills/*/SKILL.md; do
             [ -f "$f" ] || continue
-            if grep -Fq '$' "$f"; then
-              echo "::error file=$f::contains a literal '\$' character"
+            if grep -Eq '\$[[:space:]]*[0-9]' "$f"; then
+              echo "::error file=$f::contains a '\$' used as a currency sign"
               fail=1
             fi
             if grep -inE "$substrings" "$f"; then
@@ -165,8 +165,8 @@ jobs:
           lower = text.lower()
           fail = False
 
-          if "$" in text:
-              print(f"::error file={path}::contains a literal '$' character in a manifest value")
+          if re.search(r"\$\s*\d", text):
+              print(f"::error file={path}::contains a '$' used as a currency sign in a manifest value")
               fail = True
 
           for s in ["free", "paid", "upgrade", "pricing", "billing", "subscription", "trial", "discount", "free tier"]:
