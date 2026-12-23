@@ -34,6 +34,8 @@ plugin.json                      portable Agent Plugins manifest (root)
 .claude-plugin/marketplace.json   Claude Code marketplace manifest
 .cursor-plugin/plugin.json        Cursor plugin manifest
 .codex-plugin/plugin.json         Codex-compatible plugin manifest
+.agents/plugins/marketplace.json  Codex repo marketplace manifest
+gemini-extension.json             Gemini CLI extension manifest
 skills/datacontractgate/SKILL.md  inbound data-contract enforcement skill
 skills/aischemagate/SKILL.md      LLM/agent JSON output validation skill
 .github/workflows/lint.yml        supply-chain hygiene check
@@ -59,15 +61,15 @@ https://github.com/nightmoose/contractgate-skills
 
 **OpenAI Codex**
 
-There is no standard `codex plugin install` command for third-party
-repositories yet. Clone the repository and copy whichever skill folder the
-agent needs into its skills directory (for example `~/.codex/skills/`), or
-install it from the plugin directory once it is listed there:
+```
+codex plugin marketplace add nightmoose/contractgate-skills
+codex plugin add contractgate-skills@nightmoose
+```
+
+**Gemini CLI**
 
 ```
-git clone https://github.com/nightmoose/contractgate-skills
-cp -R contractgate-skills/skills/datacontractgate ~/.codex/skills/datacontractgate
-cp -R contractgate-skills/skills/aischemagate ~/.codex/skills/aischemagate
+gemini extensions install https://github.com/nightmoose/contractgate-skills
 ```
 
 **Snowflake CoCo**
