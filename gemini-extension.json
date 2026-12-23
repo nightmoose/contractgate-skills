@@ -1,0 +1,5 @@
+{
+  "name": "contractgate-skills",
+  "version": "0.1.0",
+  "description": "Agent skills for DataContractGate inbound data-contract enforcement and AISchemaGate structured LLM output validation, using a zero-signup sandbox key on the hosted API."
+}
