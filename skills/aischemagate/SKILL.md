@@ -1,10 +1,6 @@
 ---
 name: aischemagate
-title: AISchemaGate
 description: Zero-signup structured JSON output validation for an agent or model, backed by the AISchemaGate hosted API, with a client-side repair loop that feeds violations back to the model for a corrected answer. Use when a user asks to validate, constrain, repair, or gate an LLM's or agent's JSON output, tool call arguments, or tool results against a schema or contract before forwarding them.
-license: MIT
-author: NightMoose, Inc.
-type: community
 ---
 
 # AISchemaGate

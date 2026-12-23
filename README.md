@@ -17,7 +17,7 @@ wire up an integration.
 
 ## Supply-chain statement
 
-This repository is pure Markdown `SKILL.md` files, JSON manifests, and one
+This repository is pure Markdown `SKILL.md` files, JSON manifests, and a
 PNG icon. Zero install scripts, zero executable code, zero third-party
 dependencies. A GitHub Actions workflow lints the repository on every push
 and pull request to keep it that way — it fails the build if any script
@@ -34,7 +34,6 @@ plugin.json                      portable Agent Plugins manifest (root)
 .claude-plugin/marketplace.json   Claude Code marketplace manifest
 .cursor-plugin/plugin.json        Cursor plugin manifest
 .codex-plugin/plugin.json         Codex-compatible plugin manifest
-assets/icon.png                   512x512 RGBA icon
 skills/datacontractgate/SKILL.md  inbound data-contract enforcement skill
 skills/aischemagate/SKILL.md      LLM/agent JSON output validation skill
 .github/workflows/lint.yml        supply-chain hygiene check
